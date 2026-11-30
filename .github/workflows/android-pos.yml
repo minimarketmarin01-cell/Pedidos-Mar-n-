@@ -51,6 +51,13 @@ jobs:
           git add descargas/pos-marin376.apk descargas/pos-version.json
           if git diff --cached --quiet; then echo "APK sin cambios"; else
             git commit -m "APK Marín POS (compilado automáticamente)"
-            git pull --rebase origin main
-            git push
+            # Los CI de las tres apps publican en main casi a la vez: si otro llegó primero, el push se rechaza
+            # ("cannot lock ref"). Se reintenta tras volver a bajar main; si no se logra, el paso falla.
+            ok=0
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main && git push && ok=1 && break
+              echo "Publicación rechazada (otra llegó antes); reintento $i de 5"
+              sleep $((i * 6))
+            done
+            [ "$ok" = 1 ]
           fi
