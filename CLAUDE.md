@@ -4,7 +4,7 @@ App web (PWA) del minimarket Marín 376: Pedidos, Recepción, Vencimientos, Merm
 
 ## Publicación y servidor
 - GitHub Pages publica sola al fusionar en main. Subir `APP_VERSION` en cada cambio de la app.
-- Servidor: código en el repo `marin376-cloudflare`, corre como Supabase Edge Function `marin-api` (esquema `marin376`). `SYNC_URL` pasa por el reenvío de Cloudflare hacia Supabase.
+- Servidor: código en el repo `marin376-cloudflare`, corre como Supabase Edge Function `marin-api` (esquema `marin376`). `SYNC_URL` apunta directo a la Edge Function (un ajuste global de fetch agrega `?forceFunctionRegion=sa-east-1`; sin eso la función corre en EE. UU. y el catálogo tarda 5-10 s). El Worker `marin376-api` de Cloudflare solo reenvía para accesos antiguos (apps Android viejas). Vuelta de emergencia: `?bd=cloudflare`.
 - La base D1 de Cloudflare quedó congelada: no usarla ni usar wrangler.
 - Los cambios de Recepción, Vencimientos y Pedidos suelen aplicarse igual en Los Cumpas (repo `Argomedo455`).
 
