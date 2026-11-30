@@ -6,6 +6,7 @@ class H(http.server.BaseHTTPRequestHandler):
         q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         a = (q.get("action") or [""])[0]; d = (q.get("desde") or [""])[0]
         assert (q.get("app") or [""])[0] == "etiquetas", "falta app=etiquetas: " + self.path
+        assert (q.get("forceFunctionRegion") or [""])[0] == "sa-east-1", "falta forceFunctionRegion=sa-east-1 (sin eso la función corre en EE. UU. y tarda 5-10 s): " + self.path
         modo = os.environ.get("MODO", "nuevo")
         if modo == "viejo": f = "viejo"          # servidor sin las acciones nuevas: devuelve el panel completo
         elif a == "catalogo_etiquetas": f = "igual" if d == "7" else ("delta" if d else "completo")

@@ -12,7 +12,14 @@ import org.json.JSONObject;
 
 /** Conexión con el servidor de Marín 376 (el mismo que usa la app web). */
 public final class Api {
+  /**
+   * forceFunctionRegion: la base está en São Paulo; sin esto la función corre en EE. UU. y el catálogo tarda 5-10 s en vez de ~1 s
+   * (igual que la app web). Todo pedido lo lleva.
+   */
+  private static final String REGION = "forceFunctionRegion=sa-east-1";
   public static final String URL_BASE = "https://znywepjclzhgkctzrjxb.supabase.co/functions/v1/marin-api";
+  /** URL_BASE con la región; los pedidos sin parámetros propios usan esta. */
+  private static final String URL_PEDIDO = URL_BASE + "?" + REGION;
   private Api() {}
 
   private static String leer(HttpURLConnection c) throws Exception {
@@ -27,7 +34,7 @@ public final class Api {
 
   /** Baja el catálogo (misma carga que hace la app web al abrir). */
   public static List<Producto> productos() throws Exception {
-    HttpURLConnection c = (HttpURLConnection) new URL(URL_BASE).openConnection();
+    HttpURLConnection c = (HttpURLConnection) new URL(URL_PEDIDO).openConnection();
     c.setConnectTimeout(20000);
     c.setReadTimeout(90000);
     c.setRequestMethod("GET");
@@ -51,7 +58,7 @@ public final class Api {
 
   /** Código de barras actual de un producto en el servidor (para no imprimir uno viejo). */
   public static String codigoActual(String sku) throws Exception {
-    HttpURLConnection c = (HttpURLConnection) new URL(URL_BASE + "?action=ficha_producto&sku=" + java.net.URLEncoder.encode(sku, "UTF-8")).openConnection();
+    HttpURLConnection c = (HttpURLConnection) new URL(URL_BASE + "?" + REGION + "&action=ficha_producto&sku=" + java.net.URLEncoder.encode(sku, "UTF-8")).openConnection();
     c.setConnectTimeout(15000);
     c.setReadTimeout(30000);
     JSONObject j = new JSONObject(leer(c));
@@ -61,7 +68,7 @@ public final class Api {
 
   /** Guarda un código de barras nuevo en el producto (mismo endpoint que la app web). */
   public static void guardarCodigo(String sku, String codigo) throws Exception {
-    HttpURLConnection c = (HttpURLConnection) new URL(URL_BASE).openConnection();
+    HttpURLConnection c = (HttpURLConnection) new URL(URL_PEDIDO).openConnection();
     c.setConnectTimeout(20000);
     c.setReadTimeout(60000);
     c.setRequestMethod("POST");

@@ -140,7 +140,9 @@ public final class Api {
 
   private static HttpURLConnection abrir(String url, int lecturaMs) throws IOException {
     // Marca de la app: el servidor cuenta aparte lo que usa esta app (uso_diario, app "etiquetas").
-    url += (url.contains("?") ? "&" : "?") + "app=etiquetas";
+    // forceFunctionRegion: la base está en São Paulo; sin esto la función corre en EE. UU. y el catálogo tarda 5-10 s en vez de ~1 s
+    // (igual que la app web). Todo pedido pasa por aquí.
+    url += (url.contains("?") ? "&" : "?") + "app=etiquetas&forceFunctionRegion=sa-east-1";
     HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
     c.setConnectTimeout(15000);
     c.setReadTimeout(lecturaMs);
