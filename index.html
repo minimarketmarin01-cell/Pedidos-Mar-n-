@@ -6135,7 +6135,7 @@ function sonidoGuardado(){
 // misma cada cierto tiempo contra la copia publicada — si detecta una versión distinta,
 // limpia caché, actualiza el Service Worker (si algún día existe uno) y se recarga sola,
 // sin pedirle nada al usuario. No interrumpe si hay algo abierto (un formulario, etc.).
-const APP_VERSION='2026-11-30.1';
+const APP_VERSION='2026-12-02.1';
 (function(){const v=document.getElementById('mas-version');if(v)v.textContent='v'+APP_VERSION;})();
 (function(){
   async function hayAlgoAbierto(){
@@ -17191,11 +17191,29 @@ function vdAbrir(){
 async function vdCargar(){
   document.getElementById('vd-chart').innerHTML='<div class="cc-empty estado-cargando" role="status">Cargando…</div>';
   document.getElementById('vd-list').innerHTML='';
-  try{
-    const res=await fetch(SYNC_URL+(SYNC_URL.indexOf('?')<0?'?':'&')+'action=ventas_series&dias=180');
-    const j=await res.json();
-    _vdFilas=(j&&j.ok&&Array.isArray(j.filas))?j.filas:[];
-  }catch(e){_vdFilas=[];}
+  // Formato compacto (~8 veces más liviano que el de antes, que pesaba ~5,7 MB y en el celular a
+  // veces no alcanzaba a llegar). Si falla, NO se guarda una lista vacía (antes quedaba "0
+  // productos vendidos" hasta cerrar la app): se reintenta una vez y si no, botón Reintentar.
+  let filas=null,ultimoError='';
+  for(let intento=0;intento<2&&!filas;intento++){
+    try{
+      const res=await fetch(SYNC_URL+(SYNC_URL.indexOf('?')<0?'?':'&')+'action=ventas_series&dias=180&formato=compacto');
+      const j=await res.json();
+      if(!j||!j.ok||!Array.isArray(j.filas))throw new Error((j&&j.error)||('HTTP '+res.status));
+      if(j.compacto){
+        const P=j.productos||{},F=j.fechas||[];
+        filas=j.filas.map(r=>{const pr=P[r[1]]||[];return {fecha:F[r[0]],sku:r[1],unidades:r[2],nombre:pr[0]||'',sector:pr[1]||'',proveedor:pr[2]||''};});
+      }else filas=j.filas;
+    }catch(e){ultimoError=e.message||String(e);}
+  }
+  if(!filas){
+    _vdFilas=null;
+    document.getElementById('vd-lbl').textContent='';
+    document.getElementById('vd-chart').innerHTML='<div class="cc-empty">No se pudieron cargar las ventas ('+String(ultimoError).replace(/[<>&"]/g,'')+').<br><button class="loadbtn" id="vd-reintentar" style="margin-top:10px">Reintentar</button></div>';
+    document.getElementById('vd-reintentar').onclick=vdCargar;
+    return;
+  }
+  _vdFilas=filas;
   vdPoblarSelects();
   vdRender();
 }
@@ -17317,7 +17335,7 @@ function vdRenderLista(){
   const max=Math.max(...lista.map(l=>l.total),0.1);
   box.innerHTML=lista.slice(0,100).map(l=>`<div class="cbar-row" data-vd-sku="${l.sku}" style="cursor:pointer"><span class="cbar-lbl" title="${(l.nombre||'').replace(/"/g,'&quot;')}">${l.nombre||l.sku}</span><span class="cbar-track"><span class="cbar-fill" style="width:${Math.max(3,Math.round(l.total/max*100))}%;background:var(--rojo)"></span></span><span class="cbar-val">${Math.round(l.total*10)/10} u</span></div>`).join('');
 }
-function vdRender(){vdActualizarNavSemana();vdRenderChart();vdRenderLista();}
+function vdRender(){if(!_vdFilas)return;vdActualizarNavSemana();vdRenderChart();vdRenderLista();}
 // ===================== BONIFICADOS (ranking de proveedores) =====================
 function bnAbrir(){
   document.getElementById('mas-ov').classList.add('hidden');
