@@ -6154,7 +6154,7 @@ function sonidoGuardado(){
 // misma cada cierto tiempo contra la copia publicada — si detecta una versión distinta,
 // limpia caché, actualiza el Service Worker (si algún día existe uno) y se recarga sola,
 // sin pedirle nada al usuario. No interrumpe si hay algo abierto (un formulario, etc.).
-const APP_VERSION='2026-12-04.1';
+const APP_VERSION='2026-12-05.1';
 (function(){const v=document.getElementById('mas-version');if(v)v.textContent='v'+APP_VERSION;})();
 (function(){
   async function hayAlgoAbierto(){
@@ -13144,8 +13144,23 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-usar]')){Calc.usarComoCosto();return;}
   if(e.target.closest('#calc-expr')){Calc.tocar(e);return;}
   const k=e.target.closest('[data-k]');
-  if(k&&ov.contains(k))Calc.tecla(k.dataset.k);
+  if(k&&ov.contains(k)){
+    // La tecla ya se procesó al tocar (pointerdown, ver abajo): este click es el mismo toque, no se repite.
+    if(Date.now()-Number(k.dataset.pd||0)<800)return;
+    Calc.tecla(k.dataset.k);
+  }
 });
+// Las teclas se procesan al TOCAR (pointerdown) y no al soltar (click): escribiendo rápido el navegador pierde
+// algunos "click" (dos dedos a la vez, dedo que se desliza un poco, toque doble) y el botón sonaba pero el número
+// no aparecía. El pointerdown siempre llega, uno por dedo.
+document.addEventListener('pointerdown',e=>{
+  if(!Calc.abierta())return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const k=e.target.closest&&e.target.closest('#calc-ov [data-k]');
+  if(!k)return;
+  k.dataset.pd=String(Date.now());
+  Calc.tecla(k.dataset.k);
+},true);
 document.addEventListener('keydown',e=>{
   if(!Calc.abierta())return;
   const k=e.key;
