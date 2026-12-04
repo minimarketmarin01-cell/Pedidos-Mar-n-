@@ -754,6 +754,21 @@ html.carrito-fijo #rc-ov .mm-sections{
 .calc-usar:active{filter:brightness(.9)}
 .calc-bar button[data-k=back]{margin-left:auto}
 .calc-usar.hidden{display:none}
+.calc-body{position:relative}
+.calc-bar .calc-hbtn{padding:10px 12px;margin:-6px 0 -6px -8px}
+.calc-hist{position:absolute;inset:0;background:#fff;z-index:5;display:flex;flex-direction:column;padding:10px 14px calc(12px + env(safe-area-inset-bottom));box-sizing:border-box}
+.calc-hist.hidden{display:none}
+.calc-hist-top{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 8px;color:#6b6b6b;font-size:16px;font-weight:500}
+.calc-hist-top button{background:#f0f0f2;color:#111;border:none;border-radius:var(--r-pill);padding:9px 14px;font-size:14px;cursor:pointer}
+.calc-hist-top .calc-hclear{background:none;color:#d93025;font-size:13px}
+.calc-hlist{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid #ececef}
+.calc-hrow{padding:12px 4px;border-bottom:1px solid #ececef;text-align:right}
+.calc-hexp{font-size:15px;color:#8a8a8f;word-break:break-all}
+.calc-hres{font-size:26px;color:#111;word-break:break-all;margin:2px 0 8px}
+.calc-hact{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.calc-hact button{background:#f0f0f2;color:#12a88a;border:none;border-radius:var(--r-pill);padding:9px 14px;font-size:14px;font-weight:500;cursor:pointer}
+.calc-hact button.pri{background:#12a88a;color:#fff}
+.calc-hvacio{padding:40px 10px;text-align:center;color:#8a8a8f;font-size:15px}
 .calc-bar button{background:none;border:none;color:#12a88a;padding:14px 16px;margin:-6px 0;cursor:pointer;border-radius:var(--r-md)}
 .calc-bar button:active{background:#f0f0f2}
 .calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 -5px;padding-top:5px;border-top:1px solid #ececef}
@@ -2902,7 +2917,11 @@ html:not(.vista-filas) .tbl-scroll{overflow-x:hidden}
         <div class="calc-screen">
           <div class="calc-expr" id="calc-expr">0</div>
           <div class="calc-prev" id="calc-prev"></div>
-          <div class="calc-bar"><button type="button" class="calc-usar hidden" id="calc-usar" data-usar="1">Usar como costo</button><button type="button" data-k="back" aria-label="Borrar"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg></button></div>
+          <div class="calc-bar"><button type="button" class="calc-hbtn" data-hist-open="1" aria-label="Historial de cálculos"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg></button><button type="button" class="calc-usar hidden" id="calc-usar" data-usar="1">Usar como costo</button><button type="button" data-k="back" aria-label="Borrar"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.11c.36.53.9.89 1.59.89h15c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3 12.59L17.59 17 14 13.41 10.41 17 9 15.59 12.59 12 9 8.41 10.41 7 14 10.59 17.59 7 19 8.41 15.41 12 19 15.59z"/></svg></button></div>
+        </div>
+        <div class="calc-hist hidden" id="calc-hist">
+          <div class="calc-hist-top"><span>Historial</span><span><button type="button" class="calc-hclear" data-hist-clear="1">Borrar todo</button> <button type="button" data-hist-close="1">Cerrar</button></span></div>
+          <div class="calc-hlist" id="calc-hlist"></div>
         </div>
         <div class="calc-keys" id="calc-keys">
           <button type="button" class="ck ck-f" data-k="c">C</button>
@@ -6135,7 +6154,7 @@ function sonidoGuardado(){
 // misma cada cierto tiempo contra la copia publicada — si detecta una versión distinta,
 // limpia caché, actualiza el Service Worker (si algún día existe uno) y se recarga sola,
 // sin pedirle nada al usuario. No interrumpe si hay algo abierto (un formulario, etc.).
-const APP_VERSION='2026-12-02.1';
+const APP_VERSION='2026-12-04.1';
 (function(){const v=document.getElementById('mas-version');if(v)v.textContent='v'+APP_VERSION;})();
 (function(){
   async function hayAlgoAbierto(){
@@ -12826,6 +12845,11 @@ document.getElementById('et-imprimir').onclick=etImprimir;
    estaba haciendo. Porcentaje como en Samsung: 200+10% = 220, 200×10% = 20. */
 const Calc=(function(){
   let expr='',anterior='',msg='',done=false,pos=0;   // pos: posición del cursor dentro de expr (se mueve tocando un dígito)
+  // Historial de cálculos (los últimos 40 "="): se guarda en el celular para volver a un valor o a una operación anterior.
+  const HIST_KEY='calc_hist_v1',HIST_MAX=40;
+  let hist=[];
+  try{const h=JSON.parse(localStorage.getItem(HIST_KEY)||'[]');if(Array.isArray(h))hist=h.filter(x=>x&&typeof x.e==='string'&&typeof x.r==='string').slice(0,HIST_MAX);}catch(e){}
+  function histGuardar(){try{localStorage.setItem(HIST_KEY,JSON.stringify(hist));}catch(e){}}
   const el=id=>document.getElementById(id);
   const OPS='+-*/';
   const esDig=c=>c>='0'&&c<='9';
@@ -13000,6 +13024,7 @@ const Calc=(function(){
     try{
       const r=resStr(evaluar(t));
       anterior=fmtExpr(t)+' =';
+      if(!(hist[0]&&hist[0].e===t&&hist[0].r===r)){hist.unshift({e:t,r});if(hist.length>HIST_MAX)hist.length=HIST_MAX;histGuardar();}
       expr=r;done=true;
     }catch(e){
       msg=e.message==='div0'?'No se puede dividir por cero':(e.message==='big'?'El resultado es demasiado grande':'Formato incorrecto');
@@ -13048,12 +13073,52 @@ const Calc=(function(){
     pos=expr.length;
     o.classList.remove('hidden');pintar();
   }
-  function cerrar(){const o=el('calc-ov');if(o)o.classList.add('hidden');destino=null;}
+  function cerrar(){const o=el('calc-ov');if(o)o.classList.add('hidden');destino=null;histCerrar();}
+  function histAbierto(){const h=el('calc-hist');return !!h&&!h.classList.contains('hidden');}
+  function histCerrar(){const h=el('calc-hist');if(h)h.classList.add('hidden');}
+  function histAbrir(){
+    const box=el('calc-hlist'),h=el('calc-hist');if(!box||!h)return;
+    box.innerHTML=hist.length?hist.map((x,i)=>'<div class="calc-hrow"><div class="calc-hexp">'+fmtExpr(x.e)+' =</div><div class="calc-hres">'+fmtNum(x.r.replace('-','')).replace(/^/,x.r[0]==='-'?'−':'')+'</div><div class="calc-hact"><button type="button" data-hist-edit="'+i+'">Editar operación</button>'+(destino?'<button type="button" data-hist-cost="'+i+'">Usar como costo</button>':'')+'<button type="button" class="pri" data-hist-ins="'+i+'">Usar resultado</button></div></div>').join(''):'<div class="calc-hvacio">Aún no hay cálculos.<br>Se guardan al tocar “=”.</div>';
+    h.classList.remove('hidden');box.scrollTop=0;
+  }
+  // Pone el resultado de un cálculo anterior donde está el cursor (como un número más; negativo entre paréntesis).
+  function histInsertar(i){
+    const x=hist[i];if(!x)return;
+    if(done){expr='';done=false;anterior='';pos=0;}
+    msg='';
+    if(pos>expr.length)pos=expr.length;
+    const der=expr.slice(pos);
+    expr=expr.slice(0,pos);
+    while(expr&&expr.slice(-1)==='.')expr=expr.slice(0,-1);
+    const l=ultimo();
+    if(esDig(l)||l===')'||l==='%')expr+='*';
+    expr+=x.r[0]==='-'?'(-'+x.r.slice(1)+')':x.r;
+    pos=expr.length;expr+=der;
+    histCerrar();pintar();
+  }
+  // Vuelve a escribir la operación de un cálculo anterior para corregirla.
+  function histEditar(i){
+    const x=hist[i];if(!x)return;
+    expr=x.e;done=false;anterior='';msg='';pos=expr.length;
+    histCerrar();pintar();
+  }
+  function histClick(e){
+    const g=a=>{const b=e.target.closest('['+a+']');return b?b.getAttribute(a):null;};
+    let v;
+    if(e.target.closest('[data-hist-open]')){histAbrir();return true;}
+    if(e.target.closest('[data-hist-close]')){histCerrar();return true;}
+    if(e.target.closest('[data-hist-clear]')){hist=[];histGuardar();histAbrir();return true;}
+    if((v=g('data-hist-ins'))!=null){histInsertar(Number(v));return true;}
+    if((v=g('data-hist-edit'))!=null){histEditar(Number(v));return true;}
+    if((v=g('data-hist-cost'))!=null){const x=hist[Number(v)];if(x)usarComoCosto(x.r);return true;}
+    return false;
+  }
   // Resultado actual (lo ya calculado con "=" o la operación escrita, aunque falte pulsar "=") para llenar el costo de un toque.
-  function usarComoCosto(){
+  function usarComoCosto(vHist){
     if(!destino)return;
     let v;
-    try{v=evaluar(limpio());}catch(e){msg='Escribe primero el valor o la operación';pintar();return;}
+    if(vHist!=null)v=Number(vHist);
+    else try{v=evaluar(limpio());}catch(e){msg='Escribe primero el valor o la operación';pintar();return;}
     if(!isFinite(v)||v<=0){msg='El costo debe ser mayor a cero';pintar();return;}
     v=Math.round(v*100)/100;
     const d=destino;
@@ -13063,7 +13128,7 @@ const Calc=(function(){
     showToast('Costo: $'+fmtNum(String(v)));
     try{d.scrollIntoView({block:'center'});}catch(e){}
   }
-  return {tecla,tocar,abrir,cerrar,abierta,estado,usarComoCosto};
+  return {tecla,tocar,abrir,cerrar,abierta,estado,usarComoCosto,histClick,histAbierto,histCerrar};
   // Estado visible para pruebas.
   function estado(){return {expr:el('calc-expr').textContent,pos,prev:el('calc-prev').textContent,err:el('calc-prev').classList.contains('err')};}
 })();
@@ -13075,6 +13140,7 @@ document.addEventListener('click',e=>{
   const ov=document.getElementById('calc-ov');
   if(!ov||ov.classList.contains('hidden'))return;
   if(e.target===ov||e.target.closest('#calc-cerrar')){Calc.cerrar();return;}
+  if(Calc.histClick(e))return;
   if(e.target.closest('[data-usar]')){Calc.usarComoCosto();return;}
   if(e.target.closest('#calc-expr')){Calc.tocar(e);return;}
   const k=e.target.closest('[data-k]');
@@ -13083,7 +13149,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(!Calc.abierta())return;
   const k=e.key;
-  if(k==='Escape'){Calc.cerrar();e.preventDefault();return;}
+  if(k==='Escape'){if(Calc.histAbierto())Calc.histCerrar();else Calc.cerrar();e.preventDefault();return;}
+  if(Calc.histAbierto())return;
   let t=null;
   if(/^[0-9]$/.test(k))t=k;
   else if(k==='.'||k===',')t='.';
