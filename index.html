@@ -6157,7 +6157,7 @@ function sonidoGuardado(){
 // misma cada cierto tiempo contra la copia publicada — si detecta una versión distinta,
 // limpia caché, actualiza el Service Worker (si algún día existe uno) y se recarga sola,
 // sin pedirle nada al usuario. No interrumpe si hay algo abierto (un formulario, etc.).
-const APP_VERSION='2026-12-07.1';
+const APP_VERSION='2026-12-07.2';
 (function(){const v=document.getElementById('mas-version');if(v)v.textContent='v'+APP_VERSION;})();
 (function(){
   async function hayAlgoAbierto(){
@@ -12128,6 +12128,29 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 // para todo el lote, cada producto tiene su propia cantidad y costo.
 const mmState={motivo:null,resp:null};
 let mmCart=[]; // {ref,nombre,prov,peso,coste,cantidad,costoManual,origen,lote,vencFilaIndex}
+// Escáner de código de barras USB/Bluetooth (teclea los números como un teclado y manda Enter): cuando el texto
+// escrito es un código COMPLETO que coincide con UN solo producto (código de barras o REF exacto), el producto se
+// agrega solo — sin tocarlo en la lista. Con 180 ms de espera para no confundir un código corto (EAN-8) con el
+// comienzo de uno largo mientras el escáner todavía está tecleando; con Enter se agrega al instante.
+function codigoExactoUnico(q){
+  const t=String(q||'').trim();
+  if(!/^\d{6,}$/.test(t))return null;
+  const sin0=x=>String(x||'').replace(/^0+/,'');
+  const m=(DB.items||[]).filter(i=>String(i.barcode||'')===t||String(i.ref||'')===t||(i.barcode&&sin0(i.barcode)===sin0(t)));
+  return m.length===1?m[0]:null;
+}
+function wireAutoAgregarPorCodigo(inputId,addFn,yaEnCarrito){
+  const inp=document.getElementById(inputId);if(!inp)return;
+  let t=null;
+  const intentar=()=>{
+    const it=codigoExactoUnico(inp.value);
+    if(!it)return false;
+    if(yaEnCarrito(it.ref)){inp.value='';showToast('Ya está en el carrito');return true;}
+    addFn(it.ref);return true;
+  };
+  inp.addEventListener('input',()=>{clearTimeout(t);const v=inp.value;t=setTimeout(()=>{if(inp.value===v)intentar();},180);});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(t);if(intentar())e.preventDefault();}});
+}
 function mmFindItems(q){
   q=normTxt(q).trim();
   if(!q)return [];
@@ -12234,7 +12257,7 @@ function mmReset(){
   document.querySelectorAll('#mm-resp button').forEach(b=>b.classList.remove('sel'));
   mmRenderCart();
 }
-function openMerma(skipReset){if(!skipReset){try{mmReset();}catch(e){}}abrirModal('mm-ov');}
+function openMerma(skipReset){if(!skipReset){try{mmReset();}catch(e){}}abrirModal('mm-ov');if(!skipReset)setTimeout(()=>{const b=document.getElementById('mm-search');if(b)b.focus();},150);}   // el cursor queda listo en el buscador (escáner USB)
 function closeMerma(){cerrarModal('mm-ov');}
 // Prellenar el carrito de merma desde el panel de vencimientos ("Es merma"/"Consumo interno") —
 // agrega ESE producto puntual al carrito (con su origen/lote/vencFilaIndex propios, para que el
@@ -12260,6 +12283,7 @@ async function mmDescartar(){
 }
 document.getElementById('mm-cancelar').onclick=mmDescartar;
 document.getElementById('mm-search').oninput=e=>mmRenderResults(mmFindItems(e.target.value).filter(it=>!mmCart.some(c=>c.ref===it.ref)));
+wireAutoAgregarPorCodigo('mm-search',ref=>mmAdd(ref),ref=>mmCart.some(c=>c.ref===ref));
 document.getElementById('mm-scan').onclick=()=>{
   closeMerma();                          // solo cámara, como Loyverse
   openScanner(code=>{
@@ -15033,6 +15057,7 @@ function inAdd(ref){
   document.getElementById('in-search').value='';
   document.getElementById('in-results').innerHTML='';
   inRenderCart();
+  const bu=document.getElementById('in-search');if(bu)bu.focus();   // seguir escaneando uno tras otro
 }
 function inRemove(ref){inCart=inCart.filter(c=>c.ref!==ref);inRenderCart();}
 function inCostoUnit(c){return c.coste>0?c.coste:(Number(c.costoManual)||0);}
@@ -15079,7 +15104,7 @@ function inReset(){
   document.querySelectorAll('#in-resp button').forEach(b=>b.classList.remove('sel'));
   inRenderCart();
 }
-function openInsumos(){inReset();abrirModal('in-ov');}
+function openInsumos(){inReset();abrirModal('in-ov');setTimeout(()=>{const b=document.getElementById('in-search');if(b)b.focus();},150);}   // el cursor queda listo en el buscador (escáner USB)
 function closeInsumos(){cerrarModal('in-ov');}
 
 document.getElementById('btn-insumos').onclick=openInsumos;
@@ -15098,6 +15123,7 @@ document.getElementById('in-search').oninput=e=>{
   document.getElementById('in-results').innerHTML=list.map(it=>lvFilaBusqueda(it)).join('');
   document.querySelectorAll('#in-results [data-ref]').forEach(el=>el.onclick=()=>inAdd(el.dataset.ref));
 };
+wireAutoAgregarPorCodigo('in-search',ref=>inAdd(ref),ref=>inCart.some(c=>c.ref===ref));
 document.getElementById('in-scan').onclick=()=>{
   const reopen=()=>{document.getElementById('in-ov').classList.remove('hidden');};
   closeInsumos();
