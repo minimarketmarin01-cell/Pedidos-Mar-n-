@@ -1148,6 +1148,19 @@ input[type=number]{width:64px;font-weight:500}
 .provday .pd-prov-row-open .pd-prov-caret{transform:rotate(180deg)}
 .provday .pd-prov-detalle{background:var(--paper);border:1px solid var(--line);border-top:none;border-radius:0 0 2px 2px;margin:-6px 0 6px;padding:2px 10px 6px}
 .provday .pd-prov-detalle:last-child{margin-bottom:0}
+/* A quién pedir hoy: fila grande, borde de color y número de artículos a la derecha (un toque = carrito armado) */
+.provday .pd-prov-pedir{cursor:pointer;-webkit-tap-highlight-color:transparent;border-left:5px solid var(--line);padding:12px 12px !important;min-height:56px}
+.provday .pd-prov-pedir-act{border-left-color:#2E7D32}
+.provday .pd-prov-pedir:active{background:var(--paper)}
+.provday .pd-prov-pedir .pd-prov-nom{font-size:17px;font-weight:700}
+.provday .pd-prov-badge{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;padding:5px 8px;border-radius:12px;background:#2E7D32;color:#fff;font-size:22px;font-weight:800;line-height:1}
+.provday .pd-prov-badge small{font-size:10px;font-weight:600;margin-top:2px;letter-spacing:.2px}
+.provday .pd-prov-badge-0{background:#ECECEC;color:#777}
+.provday .pd-prov-pedir .pd-prov-caret{font-size:26px;color:var(--muted);margin-left:2px}
+#tab-inicio .provday .pd-prov-pedir{border-left:5px solid var(--border-light) !important;padding:12px 8px 12px 12px !important}
+#tab-inicio .provday .pd-prov-pedir-act{border-left-color:#2E7D32 !important}
+#tab-inicio .provday .pd-prov-pedir .pd-prov-nom{font-size:17px !important;font-weight:700 !important}
+
 .provday .pd-prod-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line2);font-size:12px}
 .provday .pd-prod-row:last-child{border-bottom:none}
 .provday .pd-prod-nom{color:var(--ink2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -6226,7 +6239,7 @@ function sonidoGuardado(){
 // misma cada cierto tiempo contra la copia publicada — si detecta una versión distinta,
 // limpia caché, actualiza el Service Worker (si algún día existe uno) y se recarga sola,
 // sin pedirle nada al usuario. No interrumpe si hay algo abierto (un formulario, etc.).
-const APP_VERSION='2026-12-08.3';
+const APP_VERSION='2026-12-10.1';
 (function(){const v=document.getElementById('mas-version');if(v)v.textContent='v'+APP_VERSION;})();
 (function(){
   async function hayAlgoAbierto(){
@@ -18844,26 +18857,32 @@ document.getElementById('btn-copy').onclick=()=>confirmarPedidoConCanal('whatsap
 // r:[diaPedido, ...]   retiro:true = lo retiras tú (Lo Valledor)
 const DOW_LBL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 const CAL_PROV=[
-  {n:'Coca-Cola',          r:[2,5]},
-  {n:'CCU',                r:[2,5]},
-  {n:'Palta',              r:[1,4]},
-  {n:'Frutas Lo Valledor', r:[2,5], retiro:true},
-  {n:'Mc Kay',             r:[2]},
-  {n:'Soprole',            r:[4]},
-  {n:'Ideal',              r:[4]},
-  {n:'Carozzi',            r:[4]},
-  {n:'Marco Polo',         r:[4]},
-  {n:'Lucchetti',          r:[5]},
-  {n:'San Jorge',          r:[4]},
-  {n:'Nestlé',             r:[2]},
-  {n:'Comercial Arcaya',   r:[2]},
-  {n:'Tres Vertientes',    r:[1]},
-  {n:'Arcor',              r:[5]},
-  {n:'Comercial Boom',     r:[2]},
-  {n:'Promerco',           r:[3]},
-  {n:'Oreo',               r:[3]},
-  {n:'Dinac',              r:[3], nota:'cada 15 días'},
-  {n:'Pan Castaño',        r:[3], nota:'cada 15 días · se pide el miércoles, llega el jueves'}
+  {n:'Coca-Cola',          r:[2,5],  p:['COCA COLA']},
+  {n:'CCU',                r:[2,5],  p:['CCU']},
+  {n:'Palta',              r:[1,4],  p:['PALTA SALINAS']},
+  {n:'Frutas Lo Valledor', r:[2,5], retiro:true, p:['LO VALLEDOR']},
+  {n:'Mc Kay',             r:[2],    p:['MCKAY']},
+  {n:'Soprole',            r:[4],    p:['SOPROLE']},
+  {n:'Ideal',              r:[4,5],  p:['IDEAL']},
+  {n:'Carozzi',            r:[4],    p:['CAROZZI']},
+  {n:'Marco Polo',         r:[4],    p:['MARCO POLO']},
+  {n:'Lucchetti',          r:[5],    p:['TRESMONTES LUCCHETTI']},
+  {n:'San Jorge',          r:[2],    p:['SAN JORGE'], nota:'llega el miércoles'},
+  {n:'Nestlé',             r:[2],    p:['NESTLE','CAFÉ NESTLÉ']},
+  {n:'Comercial Arcaya',   r:[2],    p:['ARCAYA']},
+  {n:'Tres Vertientes',    r:[1],    p:['TRES VERTIENTES']},
+  {n:'Arcor',              r:[5],    p:['ARCOR']},
+  {n:'Comercial Boom',     r:[2],    p:['BOOM']},
+  {n:'Promerco',           r:[3],    p:['PROMERCO']},
+  {n:'Oreo',               r:[3],    p:['OREO']},
+  {n:'Dinac',              r:[2],    p:['DINAC'], nota:'cada 15 días'},
+  {n:'Pan Castaño',        r:[3],    p:['PAN CASTAÑO'], nota:'cada 15 días · se pide el miércoles, llega el jueves'},
+  {n:'Agrosuper',          r:[3],    p:['AGROSUPER'], nota:'llega el jueves'},
+  {n:'Trendy',             r:[2],    p:['TRENDY'], nota:'llega el miércoles'},
+  {n:'Moving Food',        r:[1],    p:['MOVING FOOD']},
+  {n:'Savory',             r:[3],    p:['SAVORY']},
+  {n:'Colun',              r:[4],    p:['COLUN']},
+  {n:'Evercrisp',          r:[2],    p:['EVERCRISP'], nota:'pedir con 48 h de anticipación · llega el jueves'}
 ];
 // Calendario EFECTIVO de proveedores: CAL_PROV de arriba son los valores de fábrica; el local
 // (localStorage, un solo dispositivo — no hay tabla nueva en el backend) guarda solo lo que el
@@ -19007,6 +19026,28 @@ document.getElementById('calprov-cerrar').onclick=()=>cerrarModal('calprov-ov');
 // patrón semanal de OTRO día sin tocar la fecha real de "hoy" — sin argumento sigue siendo hoy,
 // que es lo que necesita el cálculo del badge de notificación (nunca debe depender de qué
 // fecha esté mirando el usuario en el selector).
+// Proveedor real de la app (el de DB.provsReal) al que corresponde una fila del calendario: primero
+// el alias explícito (p:[...]), si no por nombre (proveedores propios agregados desde ⚙).
+function _calProvNombreReal(p){
+  const reales=(DB&&DB.provsReal)||[];
+  const cand=(p.p||[]).concat([p.n]);
+  for(const c of cand){
+    const hit=reales.find(x=>normTxt(x.prov)===normTxt(c));
+    if(hit)return hit.prov;
+  }
+  return null;
+}
+// Cuántos artículos hay que pedir a ese proveedor: lo que ya está en el carrito (state.edits) +
+// los sugeridos todavía sin tocar. Misma regla que usa aplicarSugeridos (analyze().sug>0).
+function _calProvArticulosAPedir(provReal){
+  if(!provReal||!DB||!DB.items)return 0;
+  let n=0;
+  itemsFor(provReal).forEach(it=>{
+    if(it.ref in state.edits){if(state.edits[it.ref]>0)n++;}
+    else{try{if(analyze(it).sug>0)n++;}catch(e){}}
+  });
+  return n;
+}
 function calcularProveedoresHoy(fechaISO){
   const now=fechaISO?_fechaDesdeInputDate(fechaISO):new Date(), hoy=now.getDay();
   const filas=[];
@@ -19015,10 +19056,30 @@ function calcularProveedoresHoy(fechaISO){
     if(pide){
       let sub=p.retiro?'Pedir/retirar hoy (Lo Valledor)':'Pedir hoy';
       if(p.nota)sub+=' · '+p.nota;
-      filas.push({nombre:p.n,sub,pide});
+      const provReal=_calProvNombreReal(p);
+      filas.push({nombre:p.n,sub,pide,provReal,n:_calProvArticulosAPedir(provReal)});
     }
   });
+  // Los que tienen más artículos por pedir primero: lo urgente se ve de inmediato.
+  filas.sort((a,b)=>b.n-a.n);
   return filas;
+}
+// Un toque en la fila: deja armado el carrito de ESE proveedor (agrega los sugeridos que aún no
+// estén, sin pisar cantidades ya editadas ni tocar otros proveedores) y abre el carrito.
+function pedirProveedorDelDia(provReal){
+  if(!provReal){showToast('Este proveedor no está en el catálogo de la app');return;}
+  try{
+    state.search='';
+    itemsFor(provReal).forEach(it=>{
+      if(it.ref in state.edits)return;
+      const a=analyze(it);
+      if(a.sug>0)state.edits[it.ref]=a.sug;
+    });
+    showScreen('pedido');
+    pickProv(provReal);
+    toggleCarrito(true);
+    persistUI();
+  }catch(e){showToast('No se pudo abrir el carrito');}
 }
 let _provDayExpandido=false;
 const PROV_DAY_COMPACTO=4; // filas visibles antes de "Ver todos" — el resto queda a un toque
@@ -19036,11 +19097,17 @@ function renderProvDay(){
   }else{
     const verTodos=_provDayExpandido||filas.length<=PROV_DAY_COMPACTO;
     const visibles=verTodos?filas:filas.slice(0,PROV_DAY_COMPACTO);
-    h+=visibles.map(f=>`<div class="pd-prov-row"><span class="pd-prov-ic">${f.pide?'':''}</span><span class="pd-prov-txt"><span class="pd-prov-nom">${f.nombre}</span><span class="pd-prov-sub">${f.sub}</span></span></div>`).join('');
+    h+=visibles.map((f,i)=>`<div class="pd-prov-row pd-prov-pedir${f.n>0?' pd-prov-pedir-act':''}" data-i="${i}" role="button" tabindex="0"><span class="pd-prov-txt"><span class="pd-prov-nom">${f.nombre}</span><span class="pd-prov-sub">${f.sub}</span></span><span class="pd-prov-badge${f.n>0?'':' pd-prov-badge-0'}" aria-label="${f.n} artículos a pedir">${f.n}<small>${f.n===1?'artículo':'artículos'}</small></span><span class="pd-prov-caret" style="transform:none">›</span></div>`).join('');
     if(!verTodos)h+=`<button type="button" class="pd-verTodos" id="provday-ver-todos">Ver todos (${filas.length}) →</button>`;
   }
-  h+='<div class="pd-note">'+ico('reloj',14)+' Evercrisp: pedir con 48 h de anticipación. · Dinac es quincenal: confirma si esta semana corresponde.</div>';
+  h+='<div class="pd-note">'+ico('reloj',14)+' Dinac y Pan Castaño son quincenales: confirma si esta semana corresponde.</div>';
   el.innerHTML=h;
+  el.querySelectorAll('.pd-prov-pedir').forEach(row=>{
+    const f=filas[Number(row.dataset.i)];
+    const ir=()=>pedirProveedorDelDia(f&&f.provReal);
+    row.onclick=ir;
+    row.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ir();}};
+  });
   const btnVerTodos=document.getElementById('provday-ver-todos');
   if(btnVerTodos)btnVerTodos.onclick=()=>{_provDayExpandido=true;renderProvDay();};
   try{renderProvHoyReal();}catch(e){} // mismo refresco para el bloque de pedidos confirmados reales, ver más abajo
