@@ -1561,6 +1561,8 @@ html.modo-bliss .row-pedir .fila-nombre::before{content:'● ';color:var(--ambar
 /* Miniatura del producto en el carrito (la misma imagen que se ve en las listas). Sin imagen: cuadro gris para que todo quede alineado. */
 .oline-thumb{flex:0 0 44px;width:44px;height:44px;align-self:flex-start;background:var(--border-light);border-radius:var(--r-sm);overflow:hidden}
 .oline-thumb img{width:100%;height:100%;object-fit:contain;background:#fff;display:block}
+/* Reconteo: foto del producto para reconocerlo rápido en la góndola */
+.rk-thumb{flex:0 0 56px;width:56px;height:56px;align-self:center}
 @media (min-width:700px){.oline-thumb{flex-basis:48px;width:48px;height:48px}}
 /* Celular: arriba miniatura + nombre (a lo ancho) + tacho; abajo la cantidad, así el nombre no queda apretado. */
 @media (max-width:699px){
@@ -6239,7 +6241,7 @@ function sonidoGuardado(){
 // misma cada cierto tiempo contra la copia publicada — si detecta una versión distinta,
 // limpia caché, actualiza el Service Worker (si algún día existe uno) y se recarga sola,
 // sin pedirle nada al usuario. No interrumpe si hay algo abierto (un formulario, etc.).
-const APP_VERSION='2026-12-14.1';
+const APP_VERSION='2026-12-15.1';
 (function(){const v=document.getElementById('mas-version');if(v)v.textContent='v'+APP_VERSION;})();
 (function(){
   async function hayAlgoAbierto(){
@@ -9278,6 +9280,7 @@ function rkRender(){
           data-rk-input="${p.ref}"
           style="width:76px;padding:8px;border-radius:2px;border:1px solid var(--borde);text-align:center;font-size:16px">`;
     return `<div class="sm-row" data-rk-ref="${p.ref}">
+      ${cartThumbHtml(p).replace('oline-thumb','oline-thumb rk-thumb')}
       <div class="sm-info">
         <div class="nom">${p.nombre}${_rkContados.has(p.ref)?' <span style="font-size:12px;font-weight:700;color:var(--verde);background:#E3F0DD;border-radius:10px;padding:2px 8px;white-space:nowrap">✓ Contado</span>':''}</div>
         <div class="meta">REF ${p.ref} · ${p.prov} · sistema: ${stockTxt}${p.barcode?' · '+p.barcode:''}</div>
