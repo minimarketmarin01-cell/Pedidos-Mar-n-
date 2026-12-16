@@ -12,7 +12,7 @@ mkdir -p /tmp/probar_api && cd /tmp/probar_api
 DIR="$OLDPWD"
 SRC="$DIR/../../app/src/main/java/cl/marin376/precios"
 rm -rf out && mkdir out
-javac -nowarn -encoding UTF-8 -d out -cp gson.jar:json.jar "$DIR"/shim/android/util/*.java "$SRC"/{Api,Producto,Local}.java "$DIR/PruebaApi.java"
+javac -nowarn -encoding UTF-8 -d out -cp gson.jar:json.jar "$DIR"/shim/android/util/*.java "$SRC"/{Api,Producto,Local,Clave}.java "$DIR/PruebaApi.java"
 MODO=nuevo python3 "$DIR/servidor.py" 18711 "$DIR/mock" & P1=$!
 MODO=viejo python3 "$DIR/servidor.py" 18712 "$DIR/mock" & P2=$!
 trap 'kill $P1 $P2 2>/dev/null || true' EXIT
