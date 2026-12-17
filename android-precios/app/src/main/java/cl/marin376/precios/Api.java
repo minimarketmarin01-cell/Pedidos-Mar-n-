@@ -143,6 +143,7 @@ public final class Api {
     // forceFunctionRegion: la base está en São Paulo; sin esto la función corre en EE. UU. y el catálogo tarda 5-10 s en vez de ~1 s
     // (igual que la app web). Todo pedido pasa por aquí.
     url += (url.contains("?") ? "&" : "?") + "app=etiquetas&forceFunctionRegion=sa-east-1";
+    url = Clave.agregar(url);   // clave de acceso de la tienda (si hay una guardada)
     HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
     c.setConnectTimeout(15000);
     c.setReadTimeout(lecturaMs);
@@ -150,7 +151,7 @@ public final class Api {
   }
 
   private static InputStream cuerpo(HttpURLConnection c) throws IOException {
-    int code = c.getResponseCode();
+    int code = Clave.revisar(c);
     if (code >= 400) throw new IOException("El servidor respondió " + code);
     // Android ya pide y descomprime gzip solo (menos datos por la red del local).
     return new BufferedInputStream(c.getInputStream(), 32768);
@@ -267,7 +268,7 @@ public final class Api {
       JSONObject payload = new JSONObject().put("sku", sku).put("barcode", codigo).put("responsable", "App Precios");
       byte[] body = new JSONObject().put("action", "editar_codigo_barras").put("payload", payload).toString().getBytes("UTF-8");
       try (java.io.OutputStream os = c.getOutputStream()) { os.write(body); }
-      InputStream in = c.getResponseCode() >= 400 ? c.getErrorStream() : c.getInputStream();
+      InputStream in = Clave.revisar(c) >= 400 ? c.getErrorStream() : c.getInputStream();
       ByteArrayOutputStream o = new ByteArrayOutputStream();
       if (in != null) {
         byte[] b = new byte[4096];
@@ -285,7 +286,7 @@ public final class Api {
 
   /** Lee una respuesta JSON (también la de error) del servidor. */
   private static JSONObject leerJson(HttpURLConnection c) throws Exception {
-    InputStream in = c.getResponseCode() >= 400 ? c.getErrorStream() : c.getInputStream();
+    InputStream in = Clave.revisar(c) >= 400 ? c.getErrorStream() : c.getInputStream();
     ByteArrayOutputStream o = new ByteArrayOutputStream();
     if (in != null) {
       byte[] b = new byte[4096];

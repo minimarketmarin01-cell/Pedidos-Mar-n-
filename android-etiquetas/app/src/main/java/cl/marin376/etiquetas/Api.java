@@ -23,7 +23,7 @@ public final class Api {
   private Api() {}
 
   private static String leer(HttpURLConnection c) throws Exception {
-    InputStream in = c.getResponseCode() >= 400 ? c.getErrorStream() : c.getInputStream();
+    InputStream in = Clave.revisar(c) >= 400 ? c.getErrorStream() : c.getInputStream();
     ByteArrayOutputStream o = new ByteArrayOutputStream();
     byte[] b = new byte[16384];
     int n;
@@ -34,7 +34,7 @@ public final class Api {
 
   /** Baja el catálogo (misma carga que hace la app web al abrir). */
   public static List<Producto> productos() throws Exception {
-    HttpURLConnection c = (HttpURLConnection) new URL(URL_PEDIDO).openConnection();
+    HttpURLConnection c = (HttpURLConnection) new URL(Clave.agregar(URL_PEDIDO)).openConnection();
     c.setConnectTimeout(20000);
     c.setReadTimeout(90000);
     c.setRequestMethod("GET");
@@ -58,7 +58,7 @@ public final class Api {
 
   /** Código de barras actual de un producto en el servidor (para no imprimir uno viejo). */
   public static String codigoActual(String sku) throws Exception {
-    HttpURLConnection c = (HttpURLConnection) new URL(URL_BASE + "?" + REGION + "&action=ficha_producto&sku=" + java.net.URLEncoder.encode(sku, "UTF-8")).openConnection();
+    HttpURLConnection c = (HttpURLConnection) new URL(Clave.agregar(URL_BASE + "?" + REGION + "&action=ficha_producto&sku=" + java.net.URLEncoder.encode(sku, "UTF-8"))).openConnection();
     c.setConnectTimeout(15000);
     c.setReadTimeout(30000);
     JSONObject j = new JSONObject(leer(c));
@@ -68,7 +68,7 @@ public final class Api {
 
   /** Guarda un código de barras nuevo en el producto (mismo endpoint que la app web). */
   public static void guardarCodigo(String sku, String codigo) throws Exception {
-    HttpURLConnection c = (HttpURLConnection) new URL(URL_PEDIDO).openConnection();
+    HttpURLConnection c = (HttpURLConnection) new URL(Clave.agregar(URL_PEDIDO)).openConnection();
     c.setConnectTimeout(20000);
     c.setReadTimeout(60000);
     c.setRequestMethod("POST");

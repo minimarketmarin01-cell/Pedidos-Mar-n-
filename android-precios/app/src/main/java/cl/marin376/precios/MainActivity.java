@@ -213,11 +213,19 @@ public class MainActivity extends Activity {
     super.onCreate(b);
     prefs = getSharedPreferences("precios", MODE_PRIVATE);
     aj = Ajustes.cargar(this);
+    ClaveDialogo.cargar(this);
     cat = new Catalogo(local());
     fotos = new Imagenes(this, dp(48));
     construir();
     abrirLocal();
     new Actualizador(this).revisar(false);   // si hay versión nueva, ofrece actualizar
+  }
+
+  @Override
+  protected void onResume() {
+    super.onResume();
+    // Clave de acceso de la tienda: se pide una vez; si el servidor la rechaza, se borra y se vuelve a pedir aquí.
+    ClaveDialogo.pedirSiFalta(this, this::abrirLocal);
   }
 
   @Override

@@ -99,11 +99,19 @@ public class MainActivity extends Activity {
   protected void onCreate(Bundle b) {
     super.onCreate(b);
     prefs = getSharedPreferences("etiquetas", MODE_PRIVATE);
+    ClaveDialogo.cargar(this);
     aj = Ajustes.cargar(this);
     cargarProductosLocal();
     construir();
     pintarTodo();
     if (productos.isEmpty() || System.currentTimeMillis() - prefs.getLong("catalogoHora", 0) > 12L * 3600 * 1000) actualizarProductos(false);
+  }
+
+  @Override
+  protected void onResume() {
+    super.onResume();
+    // Clave de acceso de la tienda: se pide una vez; si el servidor la rechaza, se borra y se vuelve a pedir aquí.
+    ClaveDialogo.pedirSiFalta(this, () -> actualizarProductos(true));
   }
 
   // ---------------------------------------------------------------- pantalla
