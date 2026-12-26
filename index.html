@@ -6338,7 +6338,7 @@ function sonidoGuardado(){
 // misma cada cierto tiempo contra la copia publicada — si detecta una versión distinta,
 // limpia caché, actualiza el Service Worker (si algún día existe uno) y se recarga sola,
 // sin pedirle nada al usuario. No interrumpe si hay algo abierto (un formulario, etc.).
-const APP_VERSION='2026-12-26.1';
+const APP_VERSION='2026-12-26.2';
 (function(){const v=document.getElementById('mas-version');if(v)v.textContent='v'+APP_VERSION;})();
 (function(){
   async function hayAlgoAbierto(){
@@ -9625,9 +9625,9 @@ function rkFiltrados(){
 }
 // ==== Contar hoy: los productos que tocan en esta jornada ====
 // De los RK_DIA_TOP que más plata venden (30 días), elige los que no se cuentan hace RK_DIA_CICLO días:
-// primero los negativos, luego los de mayor venta. Así los 200 se revisan cada dos semanas.
+// primero hasta RK_DIA_NEG negativos (hay algunos que nunca se cargan, como los cafés: no deben tapar el resto), luego los de mayor venta. Así los 200 se revisan cada dos semanas.
 // Los conteos anteriores salen de action=reporte_dia (un día pasado se guarda en el celular: no cambia).
-const RK_DIA_N=15,RK_DIA_TOP=200,RK_DIA_CICLO=14,RK_DIA_LS='rk_dia_v1',RK_DIAS_LS='rk_dias_v1';
+const RK_DIA_N=15,RK_DIA_TOP=200,RK_DIA_CICLO=14,RK_DIA_NEG=5,RK_DIA_LS='rk_dia_v2',RK_DIAS_LS='rk_dias_v1';
 let _rkDiaMem=null,_rkDiaCargando=false;
 function _rkDiaRefs(){
   if(!_rkDiaMem||_rkDiaMem.fecha!==_rkHoy()){_rkDiaMem=null;try{const o=JSON.parse(localStorage.getItem(RK_DIA_LS)||'null');if(o&&o.fecha===_rkHoy()&&Array.isArray(o.refs))_rkDiaMem=o;}catch(e){}}
@@ -9643,8 +9643,9 @@ function _rkDiaBotonHTML(){
 function _rkDiaElegir(items,previos,hoy){
   const plata=p=>(Number(p.u30)||0)*(Number(p.precio)||0);
   const cand=items.filter(p=>p.track&&!p.peso&&p.stock!=null&&plata(p)>0).sort((a,b)=>plata(b)-plata(a)).slice(0,RK_DIA_TOP)
-    .filter(p=>hoy.has(p.ref)||!previos.has(p.ref)||Number(p.stock)<0);
-  const rango=p=>hoy.has(p.ref)?0:(Number(p.stock)<0?1:2); // lo ya contado hoy (en otro celular) cuenta para los 15
+    .filter(p=>hoy.has(p.ref)||!previos.has(p.ref));
+  const neg=cand.filter(p=>!hoy.has(p.ref)&&Number(p.stock)<0).map(p=>p.ref),NEG=new Set(neg.slice(0,RK_DIA_NEG)),RESTO=new Set(neg.slice(RK_DIA_NEG));
+  const rango=p=>hoy.has(p.ref)?0:NEG.has(p.ref)?1:RESTO.has(p.ref)?3:2; // lo ya contado hoy (en otro celular) cuenta para los 15
   return cand.map((p,i)=>({p,i})).sort((a,b)=>rango(a.p)-rango(b.p)||a.i-b.i).slice(0,RK_DIA_N).map(x=>x.p.ref);
 }
 async function _rkDiaPrevios(){
