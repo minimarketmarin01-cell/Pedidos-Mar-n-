@@ -10,12 +10,19 @@ description: Cargar facturas de proveedores (stock y costo) y proponer precios d
   - Marín 376 (Inversiones Salazar Requejo SpA, RUT 77.493.967-9): esquema `marin376`, API `marin-api`.
   - Argomedo 455 / Los Cumpas (Minimarket AZH Limitada, RUT 77.091.283-0): esquema `argomedo455`, API `argomedo-api`.
 
+## Moneda
+- Siempre pesos chilenos (CLP), sin decimales. En las facturas el punto separa miles: $22.390 = veintidós mil trescientos noventa. No convertir a otra moneda.
+
 ## Carga
 1. Extraer producto, cantidad y costo unitario. El costo siempre se carga con IVA incluido.
 2. Cargar solo stock y costo: `lote_nuevo` con `precio: null`, `responsable: 'Claude'` y el proveedor.
 3. Buscar el producto por el código de barras de la factura, nunca solo por el nombre (ej.: los Guallarauco tienen varios SKU parecidos). Si la factura no trae código, preguntar qué producto llegó.
 4. Producto nuevo: crearlo con precio, nunca dejarlo en $0.
 5. Verificar en la base que el stock y el costo quedaron cargados.
+
+## Costos que se suman
+- Despacho o flete de la factura: repartirlo entre los productos, en proporción a su valor.
+- Cheesecakes de Guaio (vienen de 12 porciones): sumar $100 de envase por porción. Las donas (bolsa simple) y el tres leches no llevan ese recargo.
 
 ## Precio (preguntar SIEMPRE antes de cambiar un precio de venta)
 - Margen sobre venta: Precio = Costo / (1 − Margen). Mínimo 30%.
